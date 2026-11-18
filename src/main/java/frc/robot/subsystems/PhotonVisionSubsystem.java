@@ -62,7 +62,7 @@ public class PhotonVisionSubsystem extends SubsystemBase{
         new Rotation3d()
     );
     private final Transform3d shooterToCamera = new Transform3d(
-        new Translation3d(0.1524 - 0.17 - 0.11 + 0.3, 0.4191, 0.0),
+        new Translation3d(-1.14139, -1.012349, 0.0),
         new Rotation3d(0, 0, Units.degreesToRadians(90))
     );
     public PhotonCamera getCamera(){
@@ -107,18 +107,11 @@ public class PhotonVisionSubsystem extends SubsystemBase{
                         if (visionEst.isEmpty()) {
                             visionEst = poseEstimator.estimatePnpDistanceTrigSolvePose(result);
                             if(visionEst.isPresent() && result.hasTargets()){
-                                int visionEstID = result.getBestTarget().getFiducialId();
-                                Optional<Pose3d> tagPose = tagLayout.getTagPose(visionEstID);
-                                if(tagPose.isPresent()){
-                                    Pose3d robotToTagPose = visionEst.get().estimatedPose;
-                                    Transform3d correctingTransform = new Transform3d(new Pose3d(), robotToTagPose);
-                                    Pose3d trueRobotPose = tagPose.get().transformBy(correctingTransform);
-                                    visionEst = Optional.of(new EstimatedRobotPose(
-                                        trueRobotPose, 
-                                        timestamp,
-                                        result.getTargets(),
-                                        PoseStrategy.LOWEST_AMBIGUITY));
-                                }
+                                Pose3d printPose = visionEst.get().estimatedPose;
+                                SmartDashboard.putNumber("Estimate X pose", round(printPose.getX(), 3));
+                                SmartDashboard.putNumber("Estimate Y pose", round(printPose.getY(), 3));
+                                SmartDashboard.putNumber("Estimate Z pose", round(printPose.getZ(), 3));
+                                SmartDashboard.putNumber("Estimate rotation", round(printPose.getRotation().getAngle(), 3));
                             }
                         }
                     }
