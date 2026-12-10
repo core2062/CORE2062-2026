@@ -56,7 +56,15 @@ import frc.robot.generated.TunerConstants.TunerSwerveDrivetrain;
 public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Subsystem {
 
     private PhotonVisionSubsystem m_vision; 
-    StructPublisher<Pose2d> publisher = NetworkTableInstance.getDefault().getStructTopic("Current estimated pose", Pose2d.struct).publish();
+
+    StructPublisher<Pose2d> robotPose = NetworkTableInstance.getDefault()
+    .getStructTopic("Current estimated robot pose", Pose2d.struct)
+    .publish();
+
+    StructPublisher<Pose2d> cameraPose = NetworkTableInstance.getDefault()
+    .getStructTopic("Current estimated camera pose", Pose2d.struct)
+    .publish();
+
     public void setVisionSubsystem(PhotonVisionSubsystem vision) {
         this.m_vision = vision;
     }
@@ -269,12 +277,15 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Su
                 m_hasAppliedOperatorPerspective = true;
             });
         }
+
+        robotPose.set(getState().Pose);
+
         if (m_vision != null) {
             var visionPose = m_vision.getEstimatedGlobalPose();
-            if(m_vision.getEstimatedGlobalPose() != null){
+            if(visionPose != null && visionPose.isPresent()){
                 if (visionPose.isPresent()) {
                     var estimatedPose = visionPose.get();
-                    publisher.set(estimatedPose.estimatedPose.toPose2d());
+                    cameraPose.set(estimatedPose.estimatedPose.toPose2d());
                     if(m_vision.findPoseAmbiguity() < 0.3){
                         addVisionMeasurement(
                             estimatedPose.estimatedPose.toPose2d(), 
